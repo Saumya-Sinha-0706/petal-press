@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petal Press</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/">Petal Press</a>
+  <div>
+    <a href="/" {% if page == '/' %}aria-current="page"{% endif %}>Identify</a>
+    <a href="/specimens" {% if page == '/specimens' %}aria-current="page"{% endif %}>Specimen gallery</a>
+    <a href="/why-this-model" {% if page == '/why-this-model' %}aria-current="page"{% endif %}>Why this model?</a>
+  </div>
+</nav></header>
+<main>
+{% if page == '/why-this-model' %}
+  <h1>Why {{ results.winner | lower }}?</h1>
+  <p>We chose the model with the highest validation macro F1. Macro F1 gives each flower class equal weight.</p>
+  <div class="table"><table>
+    <thead><tr><th>Model</th><th>Validation F1</th><th>Test F1</th><th>Test accuracy</th></tr></thead>
+    <tbody>{% for name, score in results.scores.items() %}
+      <tr {% if name == results.winner %}class="winner"{% endif %}>
+        <th>{{ name }}</th><td>{{ '%.1f%%' | format(score.validation_f1 * 100) }}</td>
+        <td>{{ '%.1f%%' | format(score.test_f1 * 100) }}</td><td>{{ '%.1f%%' | format(score.accuracy * 100) }}</td>
+      </tr>{% endfor %}</tbody>
+  </table></div>
+  <h2>Where it works</h2>
+  <p>Petal Press identifies a single dominant flower among daisy, rose, sunflower, and tulip. It always returns one of those four labels. Model scores are uncalibrated.</p>
+  <h2>What changed after cropping?</h2>
+  <p>The same model changed its label on {{ results.crop.changed }} of {{ results.sizes[2] }} held-out photos after a fixed center crop. Cropped accuracy was {{ '%.1f%%' | format(results.crop.accuracy * 100) }}.</p>
+  <a class="button" href="/report">Read the PDF report</a>
+{% elif page == '/specimens' %}
+  <h1>Specimen gallery</h1>
+  <p>Choose a labeled photo from the held-out test set. It opens in Crop &amp; Recheck.</p>
+  <section class="gallery">
+  {% for sample in results.samples %}
+    <a class="card" href="/?specimen={{ sample.file | urlencode }}">
+      <img src="{{ url_for('sample', filename=sample.file) }}" alt="{{ sample.label }}">
+      <strong>{{ sample.label }}</strong>
+    </a>
+  {% endfor %}
+  </section>
+{% else %}
+  <h1>Crop &amp; Recheck</h1>
+  <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to see whether the prediction changes.</p>
+  <div class="workspace">
+    <section class="card">
+      <label for="photo">Choose a flower photo</label>
+      <input type="file" accept="image/*" id="photo">
+      <div id="preview" hidden><canvas id="image" aria-label="Flower photo and crop selection"></canvas></div>
+      <fieldset id="controls" hidden>
+        <legend>Crop bounds · drag on the photo or adjust the edges</legend>
+        <div class="sliders">
+          <label>Left <input type="range" id="left" min="0" max="100" value="12"></label>
+          <label>Right <input type="range" id="right" min="0" max="100" value="88"></label>
+          <label>Top <input type="range" id="top" min="0" max="100" value="12"></label>
+          <label>Bottom <input type="range" id="bottom" min="0" max="100" value="88"></label>
+        </div>
+        <button id="recheck" type="button">Crop &amp; Recheck</button>
+      </fieldset>
+      <p id="status" role="status"></p>
+      <a href="/specimens">Choose a sample photo</a>
+    </section>
+    <section class="card predictions" aria-label="Predictions">
+      <div id="original"><h2>Original photo</h2><p>Add a photo to see its prediction.</p></div>
+      <div id="cropped"><h2>Cropped photo</h2><p>Select the bloom and recheck it.</p></div>
+    </section>
+  </div>
+  <script id="samples" type="application/json">{{ results.samples | tojson }}</script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% endif %}
+</main>
+<footer><a href="/photo-credits">Photo credits</a> <a href="/report">Project report</a></footer>
+</body>
+</html>
