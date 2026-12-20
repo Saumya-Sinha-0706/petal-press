@@ -43,7 +43,7 @@
   <a class="button" href="/report">Read the PDF report</a>
 {% elif page == '/specimens' %}
   <h1>Specimen gallery</h1>
-  <p>Try six held-out photos per flower, with varied angles and backgrounds. Each photo opens in Crop &amp; Recheck.</p>
+  <p>Try five held-out photos per flower, with varied angles and backgrounds. Each photo opens in Crop &amp; Recheck.</p>
   <nav class="gallery-nav" aria-label="Jump to a flower">
     {% for label in results.labels %}<a href="#{{ label | lower }}">{{ label }}</a>{% endfor %}
   </nav>
@@ -90,7 +90,8 @@
       <p id="status" role="status"></p>
       <a href="/specimens">Browse all sample photos</a>
       <div class="sample-strip" aria-label="Quick samples">
-        {% for sample in results.samples[::6] %}
+        {% for label in results.labels %}
+          {% set sample = results.samples | selectattr('label', 'equalto', label) | first %}
           <a href="/?specimen={{ sample.file | urlencode }}#workbench">
             <img src="{{ url_for('sample', filename=sample.file) }}" alt="Try a {{ sample.label | lower }} photo">
           </a>

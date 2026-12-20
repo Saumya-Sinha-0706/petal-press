@@ -54,7 +54,7 @@ score = data["scores"][winner]
 train, validation, test = data["sizes"]
 add("Petal Press", "Title")
 add("Classification report and Crop &amp; Recheck experiment", "Heading2")
-add("Petal Press classifies a flower photo as daisy, dandelion, rose, sunflower, or tulip. The website compares all three classifiers on the full photo and a user-selected crop, with six held-out examples per flower in the gallery.")
+add("Petal Press classifies a flower photo as daisy, dandelion, rose, sunflower, or tulip. The website compares all three classifiers on the full photo and a user-selected crop, with five held-out examples per flower in the gallery.")
 add("Data and method", "Heading2")
 add(f"We used all five classes from TensorFlow Flower Photos and applied a stratified split with seed 42 ({train:,} training, {validation:,} validation, {test:,} test). All three classifiers kept their original settings and received {data['feature_count']:,} features per photo. These combine 1,000 scores from frozen, ImageNet-pretrained MobileNetV2 with 274 color and texture measurements. We fit the flower classifiers on the training split.")
 add("Model comparison", "Heading2")

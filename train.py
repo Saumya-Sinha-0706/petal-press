@@ -41,10 +41,10 @@ def write_gallery(test_names):
     sample_dir = OUTPUT / "samples"
     sample_dir.mkdir(exist_ok=True)
     for label, files in manifest.items():
-        if len(set(files)) != 6 or any(
+        if len(files) != 5 or len(set(files)) != 5 or any(
             name not in test_names or LABELS.get(Path(name).parent.name) != label for name in files
         ):
-            raise ValueError(f"Expected six distinct held-out photos for {label}.")
+            raise ValueError(f"Expected five distinct held-out photos for {label}.")
         for name in files:
             filename = Path(name).name
             selected[name] = sample_dir / filename
