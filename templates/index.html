@@ -53,7 +53,7 @@
   {% endfor %}
   </section>
 {% else %}
-  {% set featured = results.samples | selectattr('label', 'equalto', 'Sunflower') | first %}
+  {% set featured = results.samples | selectattr('label', 'equalto', 'Rose') | first %}
   <section class="masthead" aria-labelledby="identify-title">
     <div class="masthead-copy">
       <h1 id="identify-title">Crop &amp;<br> Recheck<span>.</span></h1>
@@ -61,8 +61,8 @@
       <a class="button masthead-action" href="#workbench">Identify a flower ↓</a>
     </div>
     <figure class="featured-specimen">
-      <img src="{{ url_for('sample', filename=featured.file) }}" alt="Sunflower specimen">
-      <figcaption><span>{{ featured.label }}</span><a href="/?specimen={{ featured.file | urlencode }}#workbench">Try this photo ↗</a></figcaption>
+      <img src="{{ url_for('sample', filename=featured.file) }}" alt="Pink roses in a bouquet">
+      <figcaption><span>Pink rose</span><a href="/?specimen={{ featured.file | urlencode }}#workbench">Try this photo ↗</a></figcaption>
     </figure>
   </section>
   <div class="workspace" id="workbench">
