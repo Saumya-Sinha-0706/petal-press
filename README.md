@@ -2,6 +2,9 @@
 
 Petal Press identifies daisies, roses, sunflowers and tulips. Crop & Recheck compares the winning classifier's output on a whole photo and a user-selected region.
 
+- [Live Petal Press website](https://petal-press-liard.vercel.app/)
+- [Project report PDF](output/pdf/Petal%20Press.pdf)
+
 ## Run locally
 
 Install Python 3.13 and run `python -m pip install -r requirements.txt`, then `python -m flask --app app run`. Open http://127.0.0.1:5000. The app serves the report at `/report` and the assessment at `/why-this-model`.
