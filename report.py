@@ -5,13 +5,9 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-PAPER = colors.HexColor("#fff9f5")
-CARD = colors.HexColor("#fffdf9")
-PLUM = colors.HexColor("#532c47")
-LEAF = colors.HexColor("#355444")
-PETAL = colors.HexColor("#f6e5ec")
-SAGE = colors.HexColor("#e8f0e5")
-INK = colors.HexColor("#382b38")
+PINK = colors.HexColor("#F72C5B")
+INK = colors.HexColor("#252329")
+RULE = colors.HexColor("#dedbe0")
 
 ROOT = Path(__file__).resolve().parent
 data = json.loads((ROOT / "artifacts" / "results.json").read_text(encoding="utf-8"))
@@ -19,14 +15,14 @@ baseline = json.loads((ROOT / "artifacts" / "baseline.json").read_text(encoding=
 output = ROOT / "output" / "pdf"
 output.mkdir(parents=True, exist_ok=True)
 styles = getSampleStyleSheet()
-styles["Title"].textColor = PLUM
+styles["Title"].textColor = INK
 styles["Title"].fontName = "Times-Roman"
 styles["Title"].fontSize = 39
 styles["Title"].leading = 43
 styles["Title"].alignment = 0
 styles["Normal"].leading = 15
 styles["Normal"].textColor = INK
-styles["Heading2"].textColor = LEAF
+styles["Heading2"].textColor = INK
 styles["Heading2"].fontName = "Times-Bold"
 styles["Heading2"].fontSize = 15
 story = []
@@ -39,11 +35,10 @@ def add(text, style="Normal"):
 def table(rows, widths, winning_row):
     result = Table(rows, colWidths=widths, hAlign="LEFT")
     result.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), PETAL),
-        ("TEXTCOLOR", (0, 0), (-1, 0), PLUM),
-        ("TEXTCOLOR", (0, 1), (-1, -1), INK),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [CARD, PAPER]),
-        ("BACKGROUND", (0, winning_row), (-1, winning_row), SAGE),
+        ("TEXTCOLOR", (0, 0), (-1, -1), INK),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("LINEBELOW", (0, 0), (-1, 0), 1.2, PINK),
+        ("LINEBELOW", (0, 1), (-1, -1), .5, RULE),
         ("FONTNAME", (0, winning_row), (-1, winning_row), "Helvetica-Bold"),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
         ("TOPPADDING", (0, 0), (-1, -1), 7),
@@ -77,18 +72,15 @@ add(f"A fixed center crop retained roughly 75% of each dimension on the same {te
 add("Limits", "Heading2")
 add("This update reuses a previously evaluated test split. A fresh photo collection would provide an independent check of the improvement. Scores are uncalibrated, and the site always returns one of the four supported labels.")
 story.append(Spacer(1, 8))
-add('<link href="https://www.tensorflow.org/tutorials/load_data/images" color="#355444">TensorFlow Flower Photos</link> | <link href="https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet" color="#355444">ONNX Model Zoo MobileNetV2</link>')
+add('<u><link href="https://www.tensorflow.org/tutorials/load_data/images">TensorFlow Flower Photos</link></u> | <u><link href="https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet">ONNX Model Zoo MobileNetV2</link></u>')
 
 
 def paper(canvas, document):
     width, height = document.pagesize
     canvas.saveState()
-    canvas.setFillColor(PAPER)
-    canvas.rect(0, 0, width, height, fill=1, stroke=0)
-    canvas.setFillColor(PETAL)
-    canvas.rect(0, height - 12, width, 12, fill=1, stroke=0)
-    canvas.setFillColor(SAGE)
-    canvas.rect(0, 0, width, 12, fill=1, stroke=0)
+    canvas.setStrokeColor(PINK)
+    canvas.setLineWidth(2)
+    canvas.line(document.leftMargin + 6, height - 34, width - document.rightMargin - 6, height - 34)
     canvas.restoreState()
 
 
