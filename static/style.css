@@ -15,6 +15,9 @@ h2{font-size:1.6rem}
 .gallery{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .card{background:#fffbf1;border:1px solid var(--line);padding:1.2rem;box-shadow:3px 4px #e7ddc8}
 .gallery img{display:block;width:100%;height:180px;object-fit:cover;margin-bottom:.6rem}
+.sample-strip{display:flex;gap:.55rem;margin-top:.8rem;flex-wrap:wrap}
+.sample-strip img{display:block;width:64px;height:64px;object-fit:cover;border:1px solid var(--line)}
+.crop-result{display:block;width:min(100%,240px);max-height:190px;object-fit:contain;object-position:left;background:#f7f1e5;margin-bottom:.6rem}
 .predictions>div+div{border-top:1px solid var(--line);margin-top:1rem}
 .predictions strong{font:2rem Georgia,serif;color:var(--rust)}
 input[type=file]{display:block;margin:.5rem 0 1rem;max-width:100%}
@@ -25,6 +28,7 @@ fieldset{border:1px solid var(--line);margin-top:1rem}
 button,.button{display:inline-block;background:var(--green);color:white;border:0;padding:.65rem 1rem;font:inherit;cursor:pointer;text-decoration:none}
 button:disabled{opacity:.65}
 table{width:100%;border-collapse:collapse;background:#fffbf1}
+caption{text-align:left;padding:.55rem 0}
 .table{overflow:auto}
 th,td{text-align:left;border-bottom:1px solid var(--line);padding:.7rem;white-space:nowrap}
 .winner{background:#e5ebdc}

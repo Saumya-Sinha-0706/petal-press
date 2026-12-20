@@ -29,6 +29,13 @@
   </table></div>
   <h2>Where it works</h2>
   <p>Petal Press identifies a single dominant flower among daisy, rose, sunflower, and tulip. It always returns one of those four labels. Model scores are uncalibrated.</p>
+  <div class="table"><table>
+    <caption>Test photos by recorded and predicted label</caption>
+    <thead><tr><th>Recorded label</th>{% for label in results.labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in results.confusion %}
+      <tr><th>{{ results.labels[loop.index0] }}</th>{% for count in row %}<td>{{ count }}</td>{% endfor %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
   <h2>What changed after cropping?</h2>
   <p>The same model changed its label on {{ results.crop.changed }} of {{ results.sizes[2] }} held-out photos after a fixed center crop. Cropped accuracy was {{ '%.1f%%' | format(results.crop.accuracy * 100) }}.</p>
   <a class="button" href="/report">Read the PDF report</a>
@@ -62,7 +69,14 @@
         <button id="recheck" type="button">Crop &amp; Recheck</button>
       </fieldset>
       <p id="status" role="status"></p>
-      <a href="/specimens">Choose a sample photo</a>
+      <a href="/specimens">Browse all sample photos</a>
+      <div class="sample-strip" aria-label="Quick samples">
+        {% for sample in results.samples[::2] %}
+          <a href="/?specimen={{ sample.file | urlencode }}">
+            <img src="{{ url_for('sample', filename=sample.file) }}" alt="Try a {{ sample.label | lower }} photo">
+          </a>
+        {% endfor %}
+      </div>
     </section>
     <section class="card predictions" aria-label="Predictions">
       <div id="original"><h2>Original photo</h2><p>Add a photo to see its prediction.</p></div>

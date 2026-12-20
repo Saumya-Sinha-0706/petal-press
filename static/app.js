@@ -83,6 +83,13 @@ async function classify(target, title, version, crop, note) {
     if (!response.ok) throw new Error(result.error || "The model could not read this image.");
     if (version !== revision) return;
     showResult(target, title, result.ranking, note);
+    if (target === cropped) {
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "crop-result";
+      thumbnail.alt = "Photo region sent to the model";
+      thumbnail.src = image.toDataURL("image/jpeg", .85);
+      target.querySelector("strong").before(thumbnail);
+    }
     status.textContent = "";
   } catch (error) {
     if (version === revision) status.textContent = error.message;

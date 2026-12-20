@@ -1,0 +1,5 @@
+.deps/
+flower_photos.tgz
+tmp/
+__pycache__/
+.venv/

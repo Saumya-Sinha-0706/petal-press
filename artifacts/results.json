@@ -1,0 +1,113 @@
+{
+  "winner": "Gradient boosting",
+  "scores": {
+    "Decision tree": {
+      "validation_f1": 0.4878730531570667,
+      "test_f1": 0.5169316514795117,
+      "accuracy": 0.5144230769230769,
+      "classes": {
+        "Daisy": 0.5888888888888889,
+        "Rose": 0.387434554973822,
+        "Sunflower": 0.625,
+        "Tulip": 0.466403162055336
+      }
+    },
+    "Bagged trees": {
+      "validation_f1": 0.6267230709991325,
+      "test_f1": 0.6274983835569033,
+      "accuracy": 0.6346153846153846,
+      "classes": {
+        "Daisy": 0.6326530612244898,
+        "Rose": 0.5185185185185185,
+        "Sunflower": 0.7644444444444445,
+        "Tulip": 0.5943775100401606
+      }
+    },
+    "Gradient boosting": {
+      "validation_f1": 0.6902905566363755,
+      "test_f1": 0.7027590025331836,
+      "accuracy": 0.7043269230769231,
+      "classes": {
+        "Daisy": 0.7058823529411765,
+        "Rose": 0.6338797814207651,
+        "Sunflower": 0.8073394495412844,
+        "Tulip": 0.6639344262295082
+      }
+    }
+  },
+  "labels": [
+    "Daisy",
+    "Rose",
+    "Sunflower",
+    "Tulip"
+  ],
+  "samples": [
+    {
+      "file": "5944315415_2be8abeb2f_m.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "6299910262_336309ffa5_n.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "3415176946_248afe9f32.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "4702438868_278b9cf41c_n.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "5076821914_c21b58fd4c_m.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "4186808407_06688641e2_n.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "5730908127_da871df0f8.jpg",
+      "label": "Tulip"
+    },
+    {
+      "file": "2399982682_16929d1f6d_n.jpg",
+      "label": "Tulip"
+    }
+  ],
+  "sizes": [
+    1940,
+    416,
+    416
+  ],
+  "confusion": [
+    [
+      66,
+      12,
+      7,
+      10
+    ],
+    [
+      8,
+      58,
+      2,
+      28
+    ],
+    [
+      6,
+      6,
+      88,
+      5
+    ],
+    [
+      12,
+      11,
+      16,
+      81
+    ]
+  ],
+  "crop": {
+    "changed": 62,
+    "accuracy": 0.6754807692307693
+  }
+}
