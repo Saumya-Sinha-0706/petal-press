@@ -46,17 +46,26 @@
   <p>Choose a labeled photo from the held-out test set. It opens in Crop &amp; Recheck.</p>
   <section class="gallery">
   {% for sample in results.samples %}
-    <a class="card" href="/?specimen={{ sample.file | urlencode }}">
+    <a class="card" href="/?specimen={{ sample.file | urlencode }}#workbench">
       <img src="{{ url_for('sample', filename=sample.file) }}" alt="{{ sample.label }}">
       <strong>{{ sample.label }}</strong>
     </a>
   {% endfor %}
   </section>
 {% else %}
-  <h1>Crop &amp; Recheck</h1>
-  <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to compare how all three models respond.</p>
-  <div class="workspace">
-    <section class="card">
+  {% set featured = results.samples | selectattr('label', 'equalto', 'Sunflower') | first %}
+  <section class="masthead" aria-labelledby="identify-title">
+    <div class="masthead-copy">
+      <h1 id="identify-title">Crop &amp;<br> Recheck<span>.</span></h1>
+      <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to compare how all three models respond.</p>
+    </div>
+    <figure class="featured-specimen">
+      <img src="{{ url_for('sample', filename=featured.file) }}" alt="Sunflower specimen">
+      <figcaption><span>{{ featured.label }}</span><a href="/?specimen={{ featured.file | urlencode }}#workbench">Try this photo ↗</a></figcaption>
+    </figure>
+  </section>
+  <div class="workspace" id="workbench">
+    <section class="card photo-workbench">
       <label for="photo">Choose a flower photo</label>
       <input type="file" accept="image/*" id="photo">
       <div id="preview" hidden><canvas id="image" aria-label="Flower photo and crop selection"></canvas></div>
@@ -74,7 +83,7 @@
       <a href="/specimens">Browse all sample photos</a>
       <div class="sample-strip" aria-label="Quick samples">
         {% for sample in results.samples[::2] %}
-          <a href="/?specimen={{ sample.file | urlencode }}">
+          <a href="/?specimen={{ sample.file | urlencode }}#workbench">
             <img src="{{ url_for('sample', filename=sample.file) }}" alt="Try a {{ sample.label | lower }} photo">
           </a>
         {% endfor %}
