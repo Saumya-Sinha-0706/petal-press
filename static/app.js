@@ -7,9 +7,14 @@ const status = document.querySelector("#status");
 const recheck = document.querySelector("#recheck");
 const original = document.querySelector("#original");
 const cropped = document.querySelector("#cropped");
+const comparison = document.querySelector("#comparison");
+const bestModel = document.querySelector("#best-model");
+const accuracyNote = document.querySelector("#accuracy-note");
+const modelRows = document.querySelector("#model-rows");
 const sliders = ["left", "right", "top", "bottom"].map(id => document.getElementById(id));
 const samples = JSON.parse(document.querySelector("#samples").textContent);
 let bitmap, dragStart, revision = 0;
+let originalResult, croppedResult, knownLabel;
 
 function bounds() {
   const [a, b, c, d] = sliders.map(input => Number(input.value) / 100);
@@ -61,6 +66,49 @@ function showResult(target, title, ranking, note = "") {
   target.replaceChildren(heading, name, details, label);
 }
 
+function predictionCell(prediction) {
+  const cell = document.createElement("td");
+  if (!prediction) {
+    cell.textContent = "Awaiting crop";
+    return cell;
+  }
+  const {label, score} = prediction.ranking[0];
+  cell.textContent = label;
+  const detail = document.createElement("small");
+  detail.textContent = `${(score * 100).toFixed(1)}% model score`;
+  if (knownLabel) detail.textContent += label === knownLabel ? " · correct" : " · incorrect";
+  cell.append(detail);
+  return cell;
+}
+
+function showComparison() {
+  const result = originalResult || croppedResult;
+  bestModel.textContent = `Best overall: ${result.model}, selected by validation macro F1.`;
+  const benchmark = "Test accuracy uses held-out full photos and fixed center crops. Model scores describe the individual predictions.";
+  accuracyNote.textContent = knownLabel ? `Recorded label: ${knownLabel}. ${benchmark}` : benchmark;
+  const before = new Map(originalResult?.predictions.map(item => [item.model, item]));
+  const after = new Map(croppedResult?.predictions.map(item => [item.model, item]));
+  modelRows.replaceChildren(...result.predictions.map(item => {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = item.model;
+    if (item.model === result.model) {
+      row.className = "winner";
+      const badge = document.createElement("small");
+      badge.textContent = "Best overall";
+      name.append(badge);
+    }
+    const accuracy = document.createElement("td");
+    accuracy.textContent = `${(item.accuracy * 100).toFixed(1)}% / ${(item.crop_accuracy * 100).toFixed(1)}%`;
+    const full = before.has(item.model) ? predictionCell(before.get(item.model)) : document.createElement("td");
+    if (!before.has(item.model)) full.textContent = "Unavailable";
+    row.append(name, accuracy, full, predictionCell(after.get(item.model)));
+    return row;
+  }));
+  comparison.hidden = false;
+}
+
 async function classify(target, title, version, crop, note) {
   recheck.disabled = true;
   status.textContent = "Identifying the flower…";
@@ -84,12 +132,16 @@ async function classify(target, title, version, crop, note) {
     if (version !== revision) return;
     showResult(target, title, result.ranking, note);
     if (target === cropped) {
+      croppedResult = result;
       const thumbnail = document.createElement("img");
       thumbnail.className = "crop-result";
       thumbnail.alt = "Photo region sent to the model";
       thumbnail.src = image.toDataURL("image/jpeg", .85);
       target.querySelector("strong").before(thumbnail);
+    } else {
+      originalResult = result;
     }
+    showComparison();
     status.textContent = "";
   } catch (error) {
     if (version === revision) status.textContent = error.message;
@@ -106,6 +158,7 @@ async function openPhoto(blob, sampleLabel, version) {
   }
   bitmap?.close();
   bitmap = next;
+  knownLabel = sampleLabel;
   const scale = Math.min(1, 760 / Math.max(bitmap.width, bitmap.height));
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -117,6 +170,8 @@ async function openPhoto(blob, sampleLabel, version) {
 
 function start() {
   preview.hidden = controls.hidden = true;
+  comparison.hidden = true;
+  originalResult = croppedResult = knownLabel = undefined;
   original.innerHTML = "<h2>Original photo</h2><p>Loading photo…</p>";
   cropped.innerHTML = "<h2>Cropped photo</h2><p>Select the bloom and recheck it.</p>";
   status.textContent = "";

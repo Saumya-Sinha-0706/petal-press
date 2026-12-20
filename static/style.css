@@ -20,6 +20,9 @@ h2{font-size:1.6rem}
 .crop-result{display:block;width:min(100%,240px);max-height:190px;object-fit:contain;object-position:left;background:#f7f1e5;margin-bottom:.6rem}
 .predictions>div+div{border-top:1px solid var(--line);margin-top:1rem}
 .predictions strong{font:2rem Georgia,serif;color:var(--rust)}
+.comparison{margin-top:1.2rem}
+.comparison h2{margin-top:0}
+.comparison small{display:block}
 input[type=file]{display:block;margin:.5rem 0 1rem;max-width:100%}
 input[type=range]{width:100%;accent-color:var(--green)}
 canvas{display:block;max-width:100%;max-height:480px;object-fit:contain;touch-action:none;cursor:crosshair}

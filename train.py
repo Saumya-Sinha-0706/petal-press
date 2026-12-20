@@ -18,6 +18,19 @@ SEED = 42
 LABELS = {"daisy": "Daisy", "roses": "Rose", "sunflowers": "Sunflower", "tulips": "Tulip"}
 
 
+def center_crop(image):
+    width, height = image.size
+    return image.crop((width // 8, height // 8, width - width // 8, height - height // 8))
+
+
+def split_indices(labels):
+    train, rest = train_test_split(
+        np.arange(len(labels)), test_size=.30, random_state=SEED, stratify=labels,
+    )
+    valid, test = train_test_split(rest, test_size=.50, random_state=SEED, stratify=labels[rest])
+    return train, valid, test
+
+
 def main():
     OUTPUT.mkdir(exist_ok=True)
     sample_dir = OUTPUT / "samples"
@@ -30,10 +43,8 @@ def main():
                 continue
             with archive.extractfile(member) as stream:
                 image = load_image(stream)
-            w, h = image.size
-            center = image.crop((w // 8, h // 8, w - w // 8, h - h // 8))
             vectors.append(features(image))
-            crops.append(features(center))
+            crops.append(features(center_crop(image)))
             names.append(member.name)
             labels.append(LABELS[path.parent.name])
     order = np.argsort(names)
@@ -41,8 +52,7 @@ def main():
     crops = np.asarray(crops)[order]
     names = np.asarray(names)[order]
     labels = sorted(LABELS.values())
-    train, rest = train_test_split(np.arange(len(y)), test_size=.30, random_state=SEED, stratify=y)
-    valid, test = train_test_split(rest, test_size=.50, random_state=SEED, stratify=y[rest])
+    train, valid, test = split_indices(y)
     models = {
         "Decision tree": DecisionTreeClassifier(max_depth=18, min_samples_leaf=3, random_state=SEED),
         "Bagged trees": BaggingClassifier(
@@ -60,6 +70,7 @@ def main():
             "validation_f1": f1_score(y[valid], model.predict(x[valid]), average="macro"),
             "test_f1": f1_score(y[test], prediction, average="macro"),
             "accuracy": accuracy_score(y[test], prediction),
+            "crop_accuracy": accuracy_score(y[test], model.predict(crops[test])),
             "classes": {
                 label: metrics["f1-score"] for label, metrics in
                 classification_report(y[test], prediction, labels=labels, output_dict=True).items()
@@ -96,7 +107,7 @@ def main():
             "accuracy": accuracy_score(y[test], cropped),
         },
     }
-    joblib.dump(model, OUTPUT / "classifier.joblib", compress=3)
+    joblib.dump(models, OUTPUT / "classifiers.joblib", compress=3)
     (OUTPUT / "results.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 

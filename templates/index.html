@@ -54,7 +54,7 @@
   </section>
 {% else %}
   <h1>Crop &amp; Recheck</h1>
-  <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to see whether the prediction changes.</p>
+  <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to compare how all three models respond.</p>
   <div class="workspace">
     <section class="card">
       <label for="photo">Choose a flower photo</label>
@@ -85,6 +85,15 @@
       <div id="cropped"><h2>Cropped photo</h2><p>Select the bloom and recheck it.</p></div>
     </section>
   </div>
+  <section class="card comparison" id="comparison" hidden aria-labelledby="comparison-title">
+    <h2 id="comparison-title">All three models</h2>
+    <p id="best-model"></p>
+    <p id="accuracy-note"></p>
+    <div class="table"><table>
+      <thead><tr><th scope="col">Model</th><th scope="col">Test accuracy<br>Full / center crop</th><th scope="col">Original prediction</th><th scope="col">Cropped prediction</th></tr></thead>
+      <tbody id="model-rows"></tbody>
+    </table></div>
+  </section>
   <script id="samples" type="application/json">{{ results.samples | tojson }}</script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 {% endif %}

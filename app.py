@@ -14,9 +14,10 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 results = json.loads((ARTIFACTS / "results.json").read_text(encoding="utf-8"))
 baseline = json.loads((ARTIFACTS / "baseline.json").read_text(encoding="utf-8"))
-model = joblib.load(ARTIFACTS / "classifier.joblib")
-if hasattr(model, "n_jobs"):
-    model.n_jobs = 1
+models = joblib.load(ARTIFACTS / "classifiers.joblib")
+for model in models.values():
+    if hasattr(model, "n_jobs"):
+        model.n_jobs = 1
 
 
 @app.get("/")
@@ -55,10 +56,19 @@ def predict():
         image = load_image(io.BytesIO(upload.read()))
     except (OSError, ValueError, DecompressionBombError):
         return jsonify(error="Use a readable image under 24 megapixels."), 400
-    probabilities = model.predict_proba([features(image)])[0]
-    ranking = sorted(zip(model.classes_, probabilities), key=lambda item: -item[1])
-    return jsonify(model=results["winner"], ranking=[
-        {"label": str(label), "score": float(score)} for label, score in ranking
-    ])
+    vector = [features(image)]
+    predictions = []
+    for name, model in models.items():
+        probabilities = model.predict_proba(vector)[0]
+        ranking = sorted(zip(model.classes_, probabilities), key=lambda item: -item[1])
+        predictions.append({
+            "model": name,
+            "accuracy": results["scores"][name]["accuracy"],
+            "crop_accuracy": results["scores"][name]["crop_accuracy"],
+            "ranking": [{"label": str(label), "score": float(score)} for label, score in ranking],
+        })
+    winner = results["winner"]
+    best = next(prediction for prediction in predictions if prediction["model"] == winner)
+    return jsonify(model=winner, ranking=best["ranking"], predictions=predictions)
 
 

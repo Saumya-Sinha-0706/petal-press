@@ -1,6 +1,6 @@
 # Petal Press
 
-Petal Press identifies daisies, roses, sunflowers and tulips. Crop & Recheck compares the winning classifier's output on a whole photo and a user-selected region.
+Petal Press identifies daisies, roses, sunflowers and tulips. Crop & Recheck compares all three classifiers on a whole photo and a user-selected region. It shows their benchmark accuracies and highlights the validation winner.
 
 - [Live Petal Press website](https://petal-press-liard.vercel.app/)
 - [Project report PDF](output/pdf/Petal%20Press.pdf)
