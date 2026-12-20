@@ -19,18 +19,18 @@
 {% if page == '/why-this-model' %}
   <h1>Why {{ results.winner | lower }}?</h1>
   <p>We chose the model with the highest validation macro F1. Macro F1 gives each flower class equal weight.</p>
-  <p>All three classifiers use the same pretrained MobileNetV2 image scores plus color and texture measurements. The original models used color and texture alone. Both versions use the same split.</p>
+  <p>All three classifiers use the same pretrained MobileNetV2 image scores plus color and texture measurements. They were refitted on the same five-flower training split and evaluated on {{ results.sizes[2] }} held-out photos.</p>
   <div class="table"><table>
-    <thead><tr><th>Model</th><th>Validation F1</th><th>Test F1</th><th>Original test accuracy</th><th>Updated test accuracy</th></tr></thead>
+    <thead><tr><th>Model</th><th>Validation F1</th><th>Test F1</th><th>Full-photo accuracy</th><th>Center-crop accuracy</th></tr></thead>
     <tbody>{% for name, score in results.scores.items() %}
       <tr {% if name == results.winner %}class="winner"{% endif %}>
         <th>{{ name }}</th><td>{{ '%.1f%%' | format(score.validation_f1 * 100) }}</td>
         <td>{{ '%.1f%%' | format(score.test_f1 * 100) }}</td>
-        <td>{{ '%.1f%%' | format(baseline[name].accuracy * 100) }}</td><td>{{ '%.1f%%' | format(score.accuracy * 100) }}</td>
+        <td>{{ '%.1f%%' | format(score.accuracy * 100) }}</td><td>{{ '%.1f%%' | format(score.crop_accuracy * 100) }}</td>
       </tr>{% endfor %}</tbody>
   </table></div>
   <h2>Where it works</h2>
-  <p>Petal Press identifies a single dominant flower among daisy, rose, sunflower, and tulip. It always returns one of those four labels. Model scores are uncalibrated.</p>
+  <p>Petal Press identifies a single dominant flower among daisy, dandelion, rose, sunflower, and tulip. It always returns one of those five labels. Model scores are uncalibrated.</p>
   <div class="table"><table>
     <caption>Test photos by recorded and predicted label</caption>
     <thead><tr><th>Recorded label</th>{% for label in results.labels %}<th>{{ label }}</th>{% endfor %}</tr></thead>
@@ -43,25 +43,32 @@
   <a class="button" href="/report">Read the PDF report</a>
 {% elif page == '/specimens' %}
   <h1>Specimen gallery</h1>
-  <p>Choose a labeled photo from the held-out test set. It opens in Crop &amp; Recheck.</p>
-  <section class="gallery">
-  {% for sample in results.samples %}
-    <a class="card" href="/?specimen={{ sample.file | urlencode }}#workbench">
-      <img src="{{ url_for('sample', filename=sample.file) }}" alt="{{ sample.label }}">
-      <strong>{{ sample.label }}</strong>
-    </a>
+  <p>Try six held-out photos per flower, with varied angles and backgrounds. Each photo opens in Crop &amp; Recheck.</p>
+  <nav class="gallery-nav" aria-label="Jump to a flower">
+    {% for label in results.labels %}<a href="#{{ label | lower }}">{{ label }}</a>{% endfor %}
+  </nav>
+  {% for label in results.labels %}
+    <section class="gallery-section" id="{{ label | lower }}" aria-labelledby="heading-{{ label | lower }}">
+      <h2 id="heading-{{ label | lower }}">{{ label }}</h2>
+      <div class="gallery">
+        {% for sample in results.samples if sample.label == label %}
+          <a class="card" href="/?specimen={{ sample.file | urlencode }}#workbench" aria-label="Try {{ label | lower }} photo {{ loop.index }}">
+            <img src="{{ url_for('sample', filename=sample.file) }}" alt="{{ label }}" loading="lazy">
+          </a>
+        {% endfor %}
+      </div>
+    </section>
   {% endfor %}
-  </section>
 {% else %}
   {% set featured = results.samples | selectattr('label', 'equalto', 'Rose') | first %}
   <section class="masthead" aria-labelledby="identify-title">
     <div class="masthead-copy">
       <h1 id="identify-title">Crop &amp;<br> Recheck<span>.</span></h1>
-      <p>Identify a daisy, rose, sunflower, or tulip. Crop closer to compare how all three models respond.</p>
+      <p>Identify a daisy, dandelion, rose, sunflower, or tulip. Crop closer to compare how all three models respond.</p>
       <a class="button masthead-action" href="#workbench">Identify a flower ↓</a>
     </div>
     <figure class="featured-specimen">
-      <img src="{{ url_for('sample', filename=featured.file) }}" alt="Pink roses in a bouquet">
+      <img src="{{ url_for('sample', filename=featured.file) }}" alt="Pink roses growing in a garden">
       <figcaption><span>Pink rose</span><a href="/?specimen={{ featured.file | urlencode }}#workbench">Try this photo ↗</a></figcaption>
     </figure>
   </section>
@@ -83,7 +90,7 @@
       <p id="status" role="status"></p>
       <a href="/specimens">Browse all sample photos</a>
       <div class="sample-strip" aria-label="Quick samples">
-        {% for sample in results.samples[::2] %}
+        {% for sample in results.samples[::6] %}
           <a href="/?specimen={{ sample.file | urlencode }}#workbench">
             <img src="{{ url_for('sample', filename=sample.file) }}" alt="Try a {{ sample.label | lower }} photo">
           </a>

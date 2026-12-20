@@ -2,116 +2,219 @@
   "winner": "Gradient boosting",
   "scores": {
     "Decision tree": {
-      "validation_f1": 0.6874299719887955,
-      "test_f1": 0.6748836167006861,
-      "accuracy": 0.6754807692307693,
+      "validation_f1": 0.6608516984249648,
+      "test_f1": 0.6569408679821416,
+      "accuracy": 0.6660617059891107,
+      "crop_accuracy": 0.6733212341197822,
       "classes": {
-        "Daisy": 0.65625,
-        "Rose": 0.656084656084656,
-        "Sunflower": 0.7289719626168224,
-        "Tulip": 0.6582278481012658
-      },
-      "crop_accuracy": 0.6394230769230769
+        "Daisy": 0.67,
+        "Dandelion": 0.782608695652174,
+        "Rose": 0.5837837837837838,
+        "Sunflower": 0.6039603960396039,
+        "Tulip": 0.6443514644351465
+      }
     },
     "Bagged trees": {
-      "validation_f1": 0.8649120870651603,
-      "test_f1": 0.835164635923116,
-      "accuracy": 0.8341346153846154,
+      "validation_f1": 0.8274830172803819,
+      "test_f1": 0.8340146288434942,
+      "accuracy": 0.8366606170598911,
+      "crop_accuracy": 0.8312159709618875,
       "classes": {
-        "Daisy": 0.8342857142857143,
-        "Rose": 0.8367346938775511,
-        "Sunflower": 0.8663594470046083,
-        "Tulip": 0.8032786885245902
-      },
-      "crop_accuracy": 0.8197115384615384
+        "Daisy": 0.8023952095808383,
+        "Dandelion": 0.851063829787234,
+        "Rose": 0.8383838383838383,
+        "Sunflower": 0.8235294117647058,
+        "Tulip": 0.8547008547008547
+      }
     },
     "Gradient boosting": {
-      "validation_f1": 0.9076967355309657,
-      "test_f1": 0.867659586952417,
-      "accuracy": 0.8653846153846154,
+      "validation_f1": 0.8674354082350669,
+      "test_f1": 0.8859573771327838,
+      "accuracy": 0.8874773139745916,
+      "crop_accuracy": 0.8874773139745916,
       "classes": {
-        "Daisy": 0.9119170984455959,
-        "Rose": 0.8541666666666666,
-        "Sunflower": 0.8909952606635071,
-        "Tulip": 0.8135593220338984
-      },
-      "crop_accuracy": 0.8509615384615384
+        "Daisy": 0.8852459016393442,
+        "Dandelion": 0.9051094890510949,
+        "Rose": 0.8556701030927835,
+        "Sunflower": 0.9014084507042254,
+        "Tulip": 0.8823529411764706
+      }
     }
   },
   "labels": [
     "Daisy",
+    "Dandelion",
     "Rose",
     "Sunflower",
     "Tulip"
   ],
   "samples": [
     {
-      "file": "5944315415_2be8abeb2f_m.jpg",
+      "file": "14372713423_61e2daae88.jpg",
       "label": "Daisy"
     },
     {
-      "file": "6299910262_336309ffa5_n.jpg",
+      "file": "11642632_1e7627a2cc.jpg",
       "label": "Daisy"
     },
     {
-      "file": "3415176946_248afe9f32.jpg",
+      "file": "1344985627_c3115e2d71_n.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "8708143485_38d084ac8c_n.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "4544110929_a7de65d65f_n.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "17357636476_1953c07aa4_n.jpg",
+      "label": "Daisy"
+    },
+    {
+      "file": "13967344688_aa629dcdee_n.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "140951103_69847c0b7c.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "18803577858_fd0036e1f5_m.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "14202166370_e989588332.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "4586018734_6de9c513c2.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "7193058132_36fd883048_m.jpg",
+      "label": "Dandelion"
+    },
+    {
+      "file": "4797595918_79887b1229_n.jpg",
       "label": "Rose"
     },
     {
-      "file": "4702438868_278b9cf41c_n.jpg",
+      "file": "15184419268_7230e9728e.jpg",
       "label": "Rose"
     },
     {
-      "file": "5076821914_c21b58fd4c_m.jpg",
+      "file": "21413573151_e681c6a97a.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "22385375599_1faf334f5d_n.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "16152175716_55d6968e08_n.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "512694812_48ba9c0b49_n.jpg",
+      "label": "Rose"
+    },
+    {
+      "file": "8928614683_6c168edcfc.jpg",
       "label": "Sunflower"
     },
     {
-      "file": "4186808407_06688641e2_n.jpg",
+      "file": "2443921986_d4582c123a.jpg",
       "label": "Sunflower"
     },
     {
-      "file": "5730908127_da871df0f8.jpg",
+      "file": "15207507116_8b7f894508_m.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "14925397351_c7f209d804_n.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "1044296388_912143e1d4.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "7176723954_e41618edc1_n.jpg",
+      "label": "Sunflower"
+    },
+    {
+      "file": "8713407768_f880df361f.jpg",
       "label": "Tulip"
     },
     {
-      "file": "2399982682_16929d1f6d_n.jpg",
+      "file": "12764617214_12211c6a0c_m.jpg",
+      "label": "Tulip"
+    },
+    {
+      "file": "12873145295_438b8197a7_n.jpg",
+      "label": "Tulip"
+    },
+    {
+      "file": "2481015475_b71a12917d.jpg",
+      "label": "Tulip"
+    },
+    {
+      "file": "14116826873_d4bab623bf_n.jpg",
+      "label": "Tulip"
+    },
+    {
+      "file": "13956300996_07e64a3dbd_n.jpg",
       "label": "Tulip"
     }
   ],
   "feature_count": 1274,
   "sizes": [
-    1940,
-    416,
-    416
+    2569,
+    550,
+    551
   ],
   "confusion": [
     [
-      88,
-      1,
-      1,
+      81,
+      7,
+      2,
+      0,
       5
     ],
     [
       2,
-      82,
-      2,
-      10
+      124,
+      1,
+      8,
+      0
     ],
     [
-      4,
+      1,
       2,
-      94,
-      5
+      83,
+      3,
+      7
     ],
     [
-      4,
-      11,
-      9,
-      96
+      3,
+      3,
+      2,
+      96,
+      1
+    ],
+    [
+      1,
+      3,
+      10,
+      1,
+      105
     ]
   ],
   "crop": {
-    "changed": 43,
-    "accuracy": 0.8509615384615384
+    "changed": 46,
+    "accuracy": 0.8874773139745916
   }
 }

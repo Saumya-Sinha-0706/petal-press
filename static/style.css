@@ -46,6 +46,12 @@ h2{color:var(--leaf);font-size:2rem}
 .workspace,.gallery{display:grid;grid-template-columns:1.45fr 1fr;gap:1rem;margin-top:1.15rem}
 .workspace{scroll-margin-top:1rem}
 .gallery{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.gallery-nav{justify-content:flex-start;gap:.65rem}
+.gallery-nav a{background:var(--sage);border:1px solid var(--leaf);padding:.3rem .65rem}
+.gallery-section{margin-top:2.25rem;scroll-margin-top:1rem}
+.gallery-section h2{margin:0}
+.gallery-section .card{padding:.55rem}
+.gallery-section img{margin:0}
 .card{background:var(--card);border:2px solid var(--plum);border-radius:0;padding:clamp(1rem,2.5vw,1.6rem);box-shadow:4px 4px var(--petal);min-width:0}
 .photo-workbench{border-top:4px solid var(--rose)}
 .photo-workbench>label{display:block;font:1.8rem var(--display);color:var(--plum)}

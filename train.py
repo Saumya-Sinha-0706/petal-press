@@ -15,7 +15,10 @@ from features import features, load_image
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "artifacts"
 SEED = 42
-LABELS = {"daisy": "Daisy", "roses": "Rose", "sunflowers": "Sunflower", "tulips": "Tulip"}
+LABELS = {
+    "daisy": "Daisy", "dandelion": "Dandelion", "roses": "Rose",
+    "sunflowers": "Sunflower", "tulips": "Tulip",
+}
 
 
 def center_crop(image):
@@ -31,11 +34,37 @@ def split_indices(labels):
     return train, valid, test
 
 
-def main():
-    OUTPUT.mkdir(exist_ok=True)
+def write_gallery(test_names):
+    manifest = json.loads((OUTPUT / "gallery.json").read_text(encoding="utf-8"))
+    samples = []
+    selected = {}
     sample_dir = OUTPUT / "samples"
     sample_dir.mkdir(exist_ok=True)
-    vectors, crops, names, labels = [], [], [], []
+    for label, files in manifest.items():
+        if len(set(files)) != 6 or any(
+            name not in test_names or LABELS.get(Path(name).parent.name) != label for name in files
+        ):
+            raise ValueError(f"Expected six distinct held-out photos for {label}.")
+        for name in files:
+            filename = Path(name).name
+            selected[name] = sample_dir / filename
+            samples.append({"file": filename, "label": label})
+    if set(manifest) != set(LABELS.values()):
+        raise ValueError("The gallery must cover all flower classes.")
+    with tarfile.open(ROOT / "flower_photos.tgz", "r|gz") as archive:
+        for member in archive:
+            target = selected.get(member.name)
+            if member.name.endswith("/LICENSE.txt"):
+                target = OUTPUT / "photo-credits.txt"
+            if target:
+                with archive.extractfile(member) as stream, target.open("wb") as file:
+                    shutil.copyfileobj(stream, file)
+    return samples
+
+
+def main():
+    OUTPUT.mkdir(exist_ok=True)
+    vectors, names, labels = [], [], []
     with tarfile.open(ROOT / "flower_photos.tgz", "r|gz") as archive:
         for member in archive:
             path = Path(member.name)
@@ -44,15 +73,21 @@ def main():
             with archive.extractfile(member) as stream:
                 image = load_image(stream)
             vectors.append(features(image))
-            crops.append(features(center_crop(image)))
             names.append(member.name)
             labels.append(LABELS[path.parent.name])
     order = np.argsort(names)
     x, y = np.asarray(vectors)[order], np.asarray(labels)[order]
-    crops = np.asarray(crops)[order]
     names = np.asarray(names)[order]
     labels = sorted(LABELS.values())
     train, valid, test = split_indices(y)
+    test_names = set(names[test])
+    crops = {}
+    with tarfile.open(ROOT / "flower_photos.tgz", "r|gz") as archive:
+        for member in archive:
+            if member.name in test_names:
+                with archive.extractfile(member) as stream:
+                    crops[member.name] = features(center_crop(load_image(stream)))
+    test_crops = np.asarray([crops[name] for name in names[test]])
     models = {
         "Decision tree": DecisionTreeClassifier(max_depth=18, min_samples_leaf=3, random_state=SEED),
         "Bagged trees": BaggingClassifier(
@@ -70,7 +105,7 @@ def main():
             "validation_f1": f1_score(y[valid], model.predict(x[valid]), average="macro"),
             "test_f1": f1_score(y[test], prediction, average="macro"),
             "accuracy": accuracy_score(y[test], prediction),
-            "crop_accuracy": accuracy_score(y[test], model.predict(crops[test])),
+            "crop_accuracy": accuracy_score(y[test], model.predict(test_crops)),
             "classes": {
                 label: metrics["f1-score"] for label, metrics in
                 classification_report(y[test], prediction, labels=labels, output_dict=True).items()
@@ -81,22 +116,8 @@ def main():
     winner = max(scores, key=lambda name: scores[name]["validation_f1"])
     model = models[winner]
     prediction = model.predict(x[test])
-    cropped = model.predict(crops[test])
-    samples = []
-    selected = {}
-    for label in labels:
-        for i in test[y[test] == label][:2]:
-            filename = Path(names[i]).name
-            selected[names[i]] = sample_dir / filename
-            samples.append({"file": filename, "label": label})
-    with tarfile.open(ROOT / "flower_photos.tgz", "r|gz") as archive:
-        for member in archive:
-            target = selected.get(member.name)
-            if member.name.endswith("/LICENSE.txt"):
-                target = OUTPUT / "photo-credits.txt"
-            if target:
-                with archive.extractfile(member) as stream, target.open("wb") as file:
-                    shutil.copyfileobj(stream, file)
+    cropped = model.predict(test_crops)
+    samples = write_gallery(test_names)
     payload = {
         "winner": winner, "scores": scores, "labels": labels, "samples": samples,
         "feature_count": x.shape[1],

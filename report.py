@@ -11,7 +11,6 @@ RULE = colors.HexColor("#dedbe0")
 
 ROOT = Path(__file__).resolve().parent
 data = json.loads((ROOT / "artifacts" / "results.json").read_text(encoding="utf-8"))
-baseline = json.loads((ROOT / "artifacts" / "baseline.json").read_text(encoding="utf-8"))
 output = ROOT / "output" / "pdf"
 output.mkdir(parents=True, exist_ok=True)
 styles = getSampleStyleSheet()
@@ -55,22 +54,21 @@ score = data["scores"][winner]
 train, validation, test = data["sizes"]
 add("Petal Press", "Title")
 add("Classification report and Crop &amp; Recheck experiment", "Heading2")
-add("Petal Press classifies a flower photo as daisy, rose, sunflower, or tulip. The website compares all three classifiers on the full photo and a user-selected crop, and highlights the validation winner.")
+add("Petal Press classifies a flower photo as daisy, dandelion, rose, sunflower, or tulip. The website compares all three classifiers on the full photo and a user-selected crop, with six held-out examples per flower in the gallery.")
 add("Data and method", "Heading2")
-add(f"We retained the original stratified split of TensorFlow Flower Photos ({train:,} training, {validation:,} validation, {test:,} test) and the original tree settings. All three models received {data['feature_count']:,} features per photo. These combine 1,000 raw scores from frozen, ImageNet-pretrained MobileNetV2 with the original 274 color and texture measurements. Only the training split was used to fit the flower classifiers.")
+add(f"We used all five classes from TensorFlow Flower Photos and applied a stratified split with seed 42 ({train:,} training, {validation:,} validation, {test:,} test). All three classifiers kept their original settings and received {data['feature_count']:,} features per photo. These combine 1,000 scores from frozen, ImageNet-pretrained MobileNetV2 with 274 color and texture measurements. We fit the flower classifiers on the training split.")
 add("Model comparison", "Heading2")
-rows = [["Classifier", "Validation F1", "Test F1", "Old accuracy", "New accuracy"]]
+rows = [["Classifier", "Validation F1", "Test F1", "Full accuracy", "Crop accuracy"]]
 for name, metrics in data["scores"].items():
     rows.append([name, percent(metrics["validation_f1"]), percent(metrics["test_f1"]),
-                 percent(baseline[name]["accuracy"]), percent(metrics["accuracy"])])
+                 percent(metrics["accuracy"]), percent(metrics["crop_accuracy"])])
 table(rows, [116, 80, 70, 87, 87], list(data["scores"]).index(winner) + 1)
 add("Model choice and suitability", "Heading2")
-add(f"{winner} had the highest updated validation macro F1 ({percent(score['validation_f1'])}) and supplies the featured prediction. Macro F1 gives all four flower classes equal weight. The comparison covers a depth-limited tree, an ensemble of 55 bootstrap trees, and histogram gradient boosting. Accuracy columns use the same test photos, allowing a direct comparison with the original project.")
+add(f"{winner} had the highest validation macro F1 ({percent(score['validation_f1'])}) and supplies the featured prediction. Macro F1 gives all five classes equal weight. The comparison covers a depth-limited tree, an ensemble of 55 bootstrap trees, and histogram gradient boosting.")
 add("Crop &amp; Recheck", "Heading2")
-crop_scores = ", ".join(f"{name.lower()} {percent(row['crop_accuracy'])}" for name, row in data["scores"].items())
-add(f"A fixed center crop retained roughly 75% of each dimension on the same {test:,} test photos. Cropped accuracy was {crop_scores}. The winner changed {data['crop']['changed']:,} predictions after cropping. On the website, visitors choose the crop themselves.")
+add(f"A fixed center crop retained roughly 75% of each dimension on the same {test:,} test photos. The winner changed {data['crop']['changed']:,} predictions after cropping. On the website, visitors choose the crop themselves.")
 add("Limits", "Heading2")
-add("This update reuses a previously evaluated test split. A fresh photo collection would provide an independent check of the improvement. Scores are uncalibrated, and the site always returns one of the four supported labels.")
+add("The accuracy figures describe photos from this dataset. The gallery contains selected examples from the test split. Scores are uncalibrated, and the site always returns one of the five supported labels.")
 story.append(Spacer(1, 8))
 add('<u><link href="https://www.tensorflow.org/tutorials/load_data/images">TensorFlow Flower Photos</link></u> | <u><link href="https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet">ONNX Model Zoo MobileNetV2</link></u>')
 
