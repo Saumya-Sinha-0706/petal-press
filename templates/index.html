@@ -19,12 +19,14 @@
 {% if page == '/why-this-model' %}
   <h1>Why {{ results.winner | lower }}?</h1>
   <p>We chose the model with the highest validation macro F1. Macro F1 gives each flower class equal weight.</p>
+  <p>All three classifiers use the same pretrained MobileNetV2 image scores plus color and texture measurements. The original models used color and texture alone. Both versions use the same split.</p>
   <div class="table"><table>
-    <thead><tr><th>Model</th><th>Validation F1</th><th>Test F1</th><th>Test accuracy</th></tr></thead>
+    <thead><tr><th>Model</th><th>Validation F1</th><th>Test F1</th><th>Original test accuracy</th><th>Updated test accuracy</th></tr></thead>
     <tbody>{% for name, score in results.scores.items() %}
       <tr {% if name == results.winner %}class="winner"{% endif %}>
         <th>{{ name }}</th><td>{{ '%.1f%%' | format(score.validation_f1 * 100) }}</td>
-        <td>{{ '%.1f%%' | format(score.test_f1 * 100) }}</td><td>{{ '%.1f%%' | format(score.accuracy * 100) }}</td>
+        <td>{{ '%.1f%%' | format(score.test_f1 * 100) }}</td>
+        <td>{{ '%.1f%%' | format(baseline[name].accuracy * 100) }}</td><td>{{ '%.1f%%' | format(score.accuracy * 100) }}</td>
       </tr>{% endfor %}</tbody>
   </table></div>
   <h2>Where it works</h2>

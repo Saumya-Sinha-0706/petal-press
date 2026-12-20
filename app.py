@@ -13,6 +13,7 @@ ARTIFACTS = ROOT / "artifacts"
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 results = json.loads((ARTIFACTS / "results.json").read_text(encoding="utf-8"))
+baseline = json.loads((ARTIFACTS / "baseline.json").read_text(encoding="utf-8"))
 model = joblib.load(ARTIFACTS / "classifier.joblib")
 if hasattr(model, "n_jobs"):
     model.n_jobs = 1
@@ -22,7 +23,7 @@ if hasattr(model, "n_jobs"):
 @app.get("/specimens")
 @app.get("/why-this-model")
 def page():
-    return render_template("index.html", results=results, page=request.path)
+    return render_template("index.html", results=results, baseline=baseline, page=request.path)
 
 
 @app.get("/samples/<filename>")

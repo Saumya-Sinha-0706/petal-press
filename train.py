@@ -53,6 +53,7 @@ def main():
     }
     scores = {}
     for name, model in models.items():
+        print(f"Training {name}", flush=True)
         model.fit(x[train], y[train])
         prediction = model.predict(x[test])
         scores[name] = {
@@ -87,6 +88,7 @@ def main():
                     shutil.copyfileobj(stream, file)
     payload = {
         "winner": winner, "scores": scores, "labels": labels, "samples": samples,
+        "feature_count": x.shape[1],
         "sizes": [len(train), len(valid), len(test)],
         "confusion": confusion_matrix(y[test], prediction, labels=labels).tolist(),
         "crop": {

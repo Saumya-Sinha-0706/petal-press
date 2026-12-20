@@ -1,0 +1,5 @@
+{
+  "Decision tree": {"test_f1": 0.5169316514795117, "accuracy": 0.5144230769230769},
+  "Bagged trees": {"test_f1": 0.6274983835569033, "accuracy": 0.6346153846153846},
+  "Gradient boosting": {"test_f1": 0.7027590025331836, "accuracy": 0.7043269230769231}
+}

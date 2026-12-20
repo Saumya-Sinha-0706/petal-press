@@ -8,7 +8,7 @@ Install Python 3.13 and run `python -m pip install -r requirements.txt`, then `p
 
 ## Reproduce the model and report
 
-Download the [TensorFlow flower photos archive](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz) as `flower_photos.tgz` in the project directory. Run `python train.py` and then `python -m pip install reportlab` followed by `python report.py`. Training saves measured metrics, a fitted classifier, photo credits, and held-out samples under `artifacts/`.
+Download the [TensorFlow flower photos archive](https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz) as `flower_photos.tgz` in the project directory. Run `python train.py` and then `python -m pip install reportlab` followed by `python report.py`. Training saves measured metrics, a fitted classifier, photo credits, and held-out samples under `artifacts/`. All three classifiers use frozen [ONNX Model Zoo MobileNetV2](https://github.com/onnx/models/tree/main/validated/vision/classification/mobilenet) scores alongside color and texture measurements.
 
 ## Deploy
 

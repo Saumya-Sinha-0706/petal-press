@@ -1,3 +1,4 @@
 *.pdf binary
 *.joblib binary
 *.jpg binary
+*.onnx binary
