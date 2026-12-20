@@ -4,3 +4,5 @@ flower_photos.tgz
 .venv/
 .vercel/
 tmp/
+
+.vercel

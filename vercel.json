@@ -1,0 +1,17 @@
+{
+  "services": {
+    "petal-press": {
+      "root": ".",
+      "entrypoint": "app:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "petal-press"
+      }
+    }
+  ]
+}
